@@ -1,0 +1,5 @@
+gradio
+pypdf
+numpy
+python-dotenv
+google-genai
