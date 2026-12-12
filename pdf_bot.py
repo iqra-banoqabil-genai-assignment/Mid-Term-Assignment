@@ -8,7 +8,7 @@ from google import genai
 # 1. Setup
 load_dotenv()
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
-CHAT_MODEL = "gemini-2.5-flash"
+CHAT_MODEL = "gemini-3.5-flash-lite"
 EMBED_MODEL = "gemini-embedding-001"
 
 chunks = []     # each item: {"text": ..., "page": ...}
@@ -31,8 +31,8 @@ def load_pdf(file):
     chunks = []
     for page_num, page in enumerate(reader.pages, start=1):
         text = page.extract_text() or ""
-        for i in range(0, len(text), 800):      # 800 characters per chunk
-            piece = text[i:i + 800].strip()
+for i in range(0, len(text), 1000):     # step 1000, chunk 1400 (overlap)
+    piece = text[i:i + 1400].strip()       
             if piece:
                 chunks.append({"text": piece, "page": page_num})
     vectors = embed([c["text"] for c in chunks])
@@ -44,8 +44,7 @@ def ask(question, history):
         return "Please upload a PDF first."
     q = embed([question])[0]
     scores = vectors @ q / (np.linalg.norm(vectors, axis=1) * np.linalg.norm(q))
-    top = np.argsort(scores)[-3:][::-1]         # 3 most similar chunks
-
+    top = np.argsort(scores)[-6:][::-1]         # 6 most similar chunks
     context = "\n\n".join(f"[Page {chunks[i]['page']}] {chunks[i]['text']}" for i in top)
     prompt = (
         "Answer the question using ONLY the context below. "
